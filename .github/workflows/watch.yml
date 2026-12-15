@@ -34,6 +34,7 @@ jobs:
       SEAT_MAP_CHECK: ${{ vars.SEAT_MAP_CHECK }}
       WORKFLOW_URL: ${{ vars.WORKFLOW_URL }}
       HEADFUL: ${{ vars.HEADFUL }}
+      USE_PROTONVPN: ${{ vars.USE_PROTONVPN }}
 
       # Optional ProtonVPN OpenVPN (secrets)
       PROTON_OVPN_CONFIG: ${{ secrets.PROTON_OVPN_CONFIG }}
@@ -59,7 +60,7 @@ jobs:
           sudo apt-get install -y xvfb openvpn
 
       - name: Connect ProtonVPN (OpenVPN)
-        if: ${{ env.PROTON_OVPN_CONFIG != '' }}
+        if: ${{ vars.USE_PROTONVPN == 'true' && env.PROTON_OVPN_CONFIG != '' }}
         run: |
           set -euo pipefail
           umask 077
