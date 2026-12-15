@@ -9,6 +9,11 @@ from .base import FetchError, FetchResult
 from .browser import render_page_html
 
 
+def _env_truthy(name: str) -> bool:
+    import os
+    return (os.getenv(name, "") or "").strip().lower() in {"1","true","yes","on"}
+
+
 def _date_from_url(url: str) -> str:
     m = re.search(r"(?<!\d)(20\d{2})(\d{2})(\d{2})(?!\d)", url or "")
     if not m:
@@ -145,6 +150,7 @@ class BMSFetcher:
             from .browser import _find_chrome
         except Exception as e:
             raise FetchError("playwright not installed") from e
+        headless = not _env_truthy("HEADFUL")
 
         last_err: Exception | None = None
         with sync_playwright() as p:
@@ -158,7 +164,7 @@ class BMSFetcher:
                 context = None
                 try:
                     browser = p.chromium.launch(
-                        headless=True,
+                        headless=headless,
                         args=["--disable-blink-features=AutomationControlled", "--no-sandbox", "--disable-dev-shm-usage"],
                         **kwargs,
                     )

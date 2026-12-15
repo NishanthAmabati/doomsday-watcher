@@ -15,7 +15,7 @@ concurrency:
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       PYTHONUNBUFFERED: "1"
       STATE_PATH: .state/state.json
@@ -33,6 +33,12 @@ jobs:
       SPAM_BACKOFF_SECONDS: ${{ vars.SPAM_BACKOFF_SECONDS }}
       SEAT_MAP_CHECK: ${{ vars.SEAT_MAP_CHECK }}
       WORKFLOW_URL: ${{ vars.WORKFLOW_URL }}
+      HEADFUL: ${{ vars.HEADFUL }}
+
+      # Optional ProtonVPN OpenVPN (secrets)
+      PROTON_OVPN_CONFIG: ${{ secrets.PROTON_OVPN_CONFIG }}
+      PROTON_OVPN_USERNAME: ${{ secrets.PROTON_OVPN_USERNAME }}
+      PROTON_OVPN_PASSWORD: ${{ secrets.PROTON_OVPN_PASSWORD }}
 
     steps:
       - name: Checkout
@@ -49,6 +55,32 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y xvfb openvpn
+
+      - name: Connect ProtonVPN (OpenVPN)
+        if: ${{ env.PROTON_OVPN_CONFIG != '' }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s\n' "$PROTON_OVPN_CONFIG" > /tmp/proton.ovpn
+          printf '%s\n%s\n' "$PROTON_OVPN_USERNAME" "$PROTON_OVPN_PASSWORD" > /tmp/proton.auth
+          # ensure config uses auth file
+          if ! grep -q '^auth-user-pass' /tmp/proton.ovpn; then
+            echo 'auth-user-pass /tmp/proton.auth' >> /tmp/proton.ovpn
+          else
+            sed -i 's#^auth-user-pass.*#auth-user-pass /tmp/proton.auth#' /tmp/proton.ovpn
+          fi
+          sudo openvpn --config /tmp/proton.ovpn --daemon --log /tmp/openvpn.log --writepid /tmp/openvpn.pid
+          # wait for tunnel
+          for i in $(seq 1 30); do
+            if ip addr show tun0 >/dev/null 2>&1; then echo "VPN up"; break; fi
+            sleep 2
+          done
+          ip addr show tun0 >/dev/null 2>&1 || (echo "VPN failed"; sudo tail -n 120 /tmp/openvpn.log; exit 1)
+          echo "IP after VPN:"
+          curl -s https://api.ipify.org || true
+          echo
 
       - name: Restore state
         uses: actions/cache/restore@v4
@@ -60,7 +92,11 @@ jobs:
 
       - name: Run watcher
         run: |
-          PYTHONPATH=src python -m avengers_watch --once
+          if [ "${HEADFUL:-false}" = "true" ]; then
+            xvfb-run -a env PYTHONPATH=src python -m avengers_watch --once
+          else
+            PYTHONPATH=src python -m avengers_watch --once
+          fi
 
       - name: Save state
         if: always()
@@ -68,3 +104,11 @@ jobs:
         with:
           path: .state
           key: avengers-watch-state-${{ github.run_id }}
+
+      - name: Disconnect VPN
+        if: always()
+        run: |
+          if [ -f /tmp/openvpn.pid ]; then
+            sudo kill "$(cat /tmp/openvpn.pid)" || true
+            sleep 2
+          fi

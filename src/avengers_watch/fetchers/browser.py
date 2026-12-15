@@ -11,7 +11,7 @@ def _find_chrome() -> str | None:
     return None
 
 
-def render_page_html(url: str, timeout_ms: int = 30000, *, ignore_https_errors: bool = False) -> str:
+def render_page_html(url: str, timeout_ms: int = 30000, *, ignore_https_errors: bool = False, headless: bool = True) -> str:
     """Best-effort JS render fallback. Requires playwright + system/browser binary."""
     try:
         from playwright.sync_api import sync_playwright  # type: ignore
@@ -31,7 +31,7 @@ def render_page_html(url: str, timeout_ms: int = 30000, *, ignore_https_errors: 
             context = None
             try:
                 browser = p.chromium.launch(
-                    headless=True,
+                    headless=headless,
                     args=[
                         "--disable-blink-features=AutomationControlled",
                         "--no-sandbox",

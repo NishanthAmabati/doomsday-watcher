@@ -22,6 +22,7 @@ class Config:
     spam_backoff_seconds: float = 1.5
     seat_map_check: bool = True
     workflow_url: str = ""
+    headful: bool = False
 
     # Hardcoded (not env-configurable)
     bms_movie_url: str = ""
@@ -45,6 +46,7 @@ class Config:
             spam_backoff_seconds=float(_env("SPAM_BACKOFF_SECONDS", "1.5")),
             seat_map_check=_env("SEAT_MAP_CHECK", "true").lower() in {"1", "true", "yes", "on"},
             workflow_url=_env("WORKFLOW_URL", "").strip(),
+            headful=_env("HEADFUL", "false").lower() in {"1", "true", "yes", "on"},
         )
 
     def resolved_bms_movie_url(self) -> str:
