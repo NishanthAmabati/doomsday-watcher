@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import datetime, timedelta
 from typing import Any
 
 from ..models import Show
@@ -83,10 +84,21 @@ class BMSFetcher:
             # keep movie buytickets pages only (avoid cinema pages/noise)
             if '/movies/' not in du.lower() or 'buytickets' not in du.lower():
                 continue
-            if len(urls_to_try) >= 6:
-                break
             urls_to_try.append(du)
             seen_urls.add(du)
+
+        # Also probe next 3-4 days explicitly (BMS may not expose future links yet)
+        base = final_url or seed_url
+        base_date = page_date or _date_from_url(base)
+        for delta in (1, 2, 3, 4):
+            du = self._date_variant_url(base, base_date, delta_days=delta)
+            if not du or du in seen_urls:
+                continue
+            urls_to_try.append(du)
+            seen_urls.add(du)
+
+        # cap total pages
+        urls_to_try = urls_to_try[:8]
 
         for du in urls_to_try[1:]:
             try:
@@ -210,6 +222,26 @@ class BMSFetcher:
         if m:
             y, mo, d = m.groups()
             return f"{y}-{mo}-{d}"
+        return ""
+
+    def _date_variant_url(self, base_url: str, base_date: str, *, delta_days: int) -> str:
+        if not base_url:
+            return ""
+        d = None
+        if base_date:
+            try:
+                d = datetime.strptime(base_date, "%Y-%m-%d")
+            except Exception:
+                d = None
+        if d is None:
+            d = datetime.now()
+        nd = d + timedelta(days=delta_days)
+        ymd = nd.strftime("%Y%m%d")
+        if re.search(r"(?<!\d)20\d{6}(?!\d)", base_url):
+            return re.sub(r"(?<!\d)20\d{6}(?!\d)", ymd, base_url, count=1)
+        m = re.search(r"(/buytickets/[^/?#]+/[^/?#]+)", base_url)
+        if m:
+            return base_url[:m.end()] + f"/{ymd}" + base_url[m.end():]
         return ""
 
     def _extract_date_urls(self, html: str, base_url: str) -> list[str]:
