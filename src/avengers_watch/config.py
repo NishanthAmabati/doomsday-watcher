@@ -17,18 +17,19 @@ class Config:
     city: str = "Hyderabad"
     theatre_match: str = "Prasads Multiplex"
     screen_match: str = "PCX"
-    poll_seconds: int = 180
-    jitter_seconds: int = 30
-    loop: bool = False
-    # Optional. If empty, watcher auto-discovers BMS movie page by title.
-    bms_movie_url: str = ""
     state_path: str = ".state/state.json"
-    timeout_seconds: int = 35
     spam_alerts: int = 5
     spam_backoff_seconds: float = 1.5
     seat_map_check: bool = True
-    seat_check_max: int = 6
     workflow_url: str = ""
+
+    # Hardcoded (not env-configurable)
+    bms_movie_url: str = ""
+    poll_seconds: int = 180
+    jitter_seconds: int = 30
+    timeout_seconds: int = 45
+    seat_check_max: int = 6
+    loop: bool = False
 
     @classmethod
     def from_env(cls) -> "Config":
@@ -39,16 +40,10 @@ class Config:
             city=_env("CITY", "Hyderabad"),
             theatre_match=_env("THEATRE_MATCH", "Prasads Multiplex"),
             screen_match=_env("SCREEN_MATCH", "PCX"),
-            poll_seconds=int(_env("POLL_SECONDS", "180")),
-            jitter_seconds=int(_env("JITTER_SECONDS", "30")),
-            loop=_env("LOOP", "false").lower() in {"1", "true", "yes", "on"},
-            bms_movie_url=_env("BMS_MOVIE_URL", "").strip(),
             state_path=_env("STATE_PATH", ".state/state.json"),
-            timeout_seconds=int(_env("TIMEOUT_SECONDS", "35")),
             spam_alerts=int(_env("SPAM_ALERTS", "5")),
             spam_backoff_seconds=float(_env("SPAM_BACKOFF_SECONDS", "1.5")),
-            seat_map_check=_env("SEAT_MAP_CHECK", "true").lower() in {"1","true","yes","on"},
-            seat_check_max=int(_env("SEAT_CHECK_MAX", "6")),
+            seat_map_check=_env("SEAT_MAP_CHECK", "true").lower() in {"1", "true", "yes", "on"},
             workflow_url=_env("WORKFLOW_URL", "").strip(),
         )
 

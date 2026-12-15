@@ -29,15 +29,9 @@ jobs:
       CITY: ${{ vars.CITY }}
       THEATRE_MATCH: ${{ vars.THEATRE_MATCH }}
       SCREEN_MATCH: ${{ vars.SCREEN_MATCH }}
-      BMS_MOVIE_URL: ${{ vars.BMS_MOVIE_URL }}
-      POLL_SECONDS: ${{ vars.POLL_SECONDS }}
-      JITTER_SECONDS: ${{ vars.JITTER_SECONDS }}
-      TIMEOUT_SECONDS: ${{ vars.TIMEOUT_SECONDS }}
       SPAM_ALERTS: ${{ vars.SPAM_ALERTS }}
       SPAM_BACKOFF_SECONDS: ${{ vars.SPAM_BACKOFF_SECONDS }}
       SEAT_MAP_CHECK: ${{ vars.SEAT_MAP_CHECK }}
-      SEAT_CHECK_MAX: ${{ vars.SEAT_CHECK_MAX }}
-      LOOP: ${{ vars.LOOP }}
       WORKFLOW_URL: ${{ vars.WORKFLOW_URL }}
 
     steps:
