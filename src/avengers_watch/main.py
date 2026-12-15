@@ -10,7 +10,7 @@ from .config import Config
 from .fetchers.bms import BMSFetcher
 from .matcher import match_shows
 from .models import ScreenSummary, Show
-from .notifier import TelegramNotifier, format_failure, format_run_gist, format_run_summary, format_ticket_alert
+from .notifier import TelegramNotifier, format_failure, format_run_summary, format_ticket_alert
 from .state import State
 
 LOG = logging.getLogger("avengers_watch")
