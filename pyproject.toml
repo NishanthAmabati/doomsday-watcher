@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "avengers-watch"
+version = "0.1.0"
+description = "Watch Prasads Hyderabad PCX for Avengers: Doomsday ticket release"
+requires-python = ">=3.11"
+dependencies = [
+  "requests>=2.31.0",
+  "PyYAML>=6.0.1",
+]
+
+[project.optional-dependencies]
+browser = ["playwright>=1.45.0"]
+dev = ["pytest>=8.0.0"]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
