@@ -73,6 +73,7 @@ jobs:
             sed -i 's#^auth-user-pass.*#auth-user-pass /tmp/proton.auth#' /tmp/proton.ovpn
           fi
           sudo openvpn --config /tmp/proton.ovpn --daemon --log /tmp/openvpn.log --writepid /tmp/openvpn.pid
+          sudo chmod 644 /tmp/openvpn.pid /tmp/openvpn.log 2>/dev/null || true
           # wait for tunnel
           for i in $(seq 1 30); do
             if ip addr show tun0 >/dev/null 2>&1; then echo "VPN up"; break; fi
@@ -109,7 +110,8 @@ jobs:
       - name: Disconnect VPN
         if: always()
         run: |
-          if [ -f /tmp/openvpn.pid ]; then
-            sudo kill "$(cat /tmp/openvpn.pid)" || true
+          if sudo test -f /tmp/openvpn.pid; then
+            sudo kill "$(sudo cat /tmp/openvpn.pid)" 2>/dev/null || true
             sleep 2
           fi
+          sudo rm -f /tmp/proton.ovpn /tmp/proton.auth /tmp/openvpn.pid
