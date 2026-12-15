@@ -5,11 +5,12 @@ Watches `Prasads Multiplex, Hyderabad` for `Avengers: Doomsday` on `PCX` screen 
 ## Behavior
 - Source: BMS movie buytickets page (Playwright Chromium/Chrome). No requests/HTTP scrape path.
 - Match: movie `Avengers: Doomsday` + theatre `Prasads Multiplex` + screen `PCX`.
+- Dates checked now: **2026-12-19 + 2026-12-20** (explicit) plus any discovered date links from BMS page.
 - Seat truth: BMS structured JSON `availStatus` (`0` = sold out/not bookable, `1/2` = available/fast filling/bookable signal). No “available” guess from listing HTML.
 - Alerts:
   - New PCX bookable match: immediate Telegram, 5x spam with backoff.
   - PCX listed but not bookable: reported in summary (no false “tickets live”).
-  - Every run: Telegram summary (screen/date/status breakdown).
+  - Every run: Telegram summary (per-date screen/status breakdown).
   - Every failure: Telegram failure alert (blocked/challenge/timeout/parse/fetch errors).
 - Dedupe: `.state/state.json` (GitHub Actions cache).
 
@@ -38,10 +39,34 @@ PYTHONPATH=src python -m avengers_watch --once --dry-run
 set -a; source .env; set +a
 PYTHONPATH=src python -m avengers_watch --once
 
-# local loop (uses hardcoded poll+jitter)
+# local loop (default 180s + jitter)
 set -a; source .env; set +a
 PYTHONPATH=src python -m avengers_watch --loop
 ```
+
+### Local every 3 minutes
+No VPN needed locally (your local IP worked).
+
+Option A (built-in loop):
+```bash
+cd /home/nishanth/dev/doomsday
+set -a; source .env; set +a
+# 180s default; for ~3 min set poll/jitter in code or run via cron below.
+PYTHONPATH=src python -m avengers_watch --loop
+```
+
+Option B (cron every 3 min, recommended):
+```bash
+crontab -e
+```
+Add:
+```cron
+*/3 * * * * cd /home/nishanth/dev/doomsday && set -a && . ./.env && set +a && PYTHONPATH=src /usr/bin/python3 -m avengers_watch --once >> /tmp/avengers-watch.log 2>&1
+```
+Notes:
+- Uses local `.env` (Telegram secrets). No ProtonVPN needed.
+- Logs: `/tmp/avengers-watch.log`.
+- Stop cron: remove line from `crontab -e`.
 
 ## GitHub Actions
 Workflow: `.github/workflows/watch.yml`

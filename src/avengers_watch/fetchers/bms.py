@@ -87,11 +87,10 @@ class BMSFetcher:
             urls_to_try.append(du)
             seen_urls.add(du)
 
-        # Also probe next 3-4 days explicitly (BMS may not expose future links yet)
+        # Also probe specific target dates (19th/20th for now) so we don't miss them
         base = final_url or seed_url
-        base_date = page_date or _date_from_url(base)
-        for delta in (1, 2, 3, 4):
-            du = self._date_variant_url(base, base_date, delta_days=delta)
+        for ymd in ("20261219", "20261220"):
+            du = self._date_url_for_ymd(base, ymd)
             if not du or du in seen_urls:
                 continue
             urls_to_try.append(du)
@@ -224,6 +223,17 @@ class BMSFetcher:
             return f"{y}-{mo}-{d}"
         return ""
 
+    def _date_url_for_ymd(self, base_url: str, ymd: str) -> str:
+        """Return buytickets URL for specific YYYYMMDD."""
+        if not base_url or not re.fullmatch(r"20\d{6}", ymd or ""):
+            return ""
+        if re.search(r"(?<!\d)20\d{6}(?!\d)", base_url):
+            return re.sub(r"(?<!\d)20\d{6}(?!\d)", ymd, base_url, count=1)
+        m = re.search(r"(/buytickets/[^/?#]+/[^/?#]+)", base_url)
+        if m:
+            return base_url[:m.end()] + f"/{ymd}" + base_url[m.end():]
+        return base_url.rstrip("/") + f"/{ymd}"
+
     def _date_variant_url(self, base_url: str, base_date: str, *, delta_days: int) -> str:
         if not base_url:
             return ""
@@ -237,12 +247,7 @@ class BMSFetcher:
             d = datetime.now()
         nd = d + timedelta(days=delta_days)
         ymd = nd.strftime("%Y%m%d")
-        if re.search(r"(?<!\d)20\d{6}(?!\d)", base_url):
-            return re.sub(r"(?<!\d)20\d{6}(?!\d)", ymd, base_url, count=1)
-        m = re.search(r"(/buytickets/[^/?#]+/[^/?#]+)", base_url)
-        if m:
-            return base_url[:m.end()] + f"/{ymd}" + base_url[m.end():]
-        return ""
+        return self._date_url_for_ymd(base_url, ymd)
 
     def _extract_date_urls(self, html: str, base_url: str) -> list[str]:
         out: list[str] = []

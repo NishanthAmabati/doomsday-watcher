@@ -217,42 +217,59 @@ def format_ticket_alert(show: Show, *, match_reason: str = "PCX showtime detecte
 def format_screen_inventory(screens: list[ScreenSummary], *, limit: int = 10) -> str:
     if not screens:
         return (
-            "<b>Prasads Screen Breakdown</b>\n"
+            "<b>Prasads Screen Breakdown (per date)</b>\n"
             "No screen rows parsed from Prasads Multiplex yet. "
             "Schedules for this title have not been published on the checked sources."
         )
 
     assessment = _summarize_inventory_meaning(screens)
+
+    # group by date for per-date display
+    by_date: dict[str, list[ScreenSummary]] = {}
+    for s in screens:
+        d = s.date or "Date TBD"
+        by_date.setdefault(d, []).append(s)
+
+    date_keys = sorted(by_date.keys())
     lines = [
-        "<b>Prasads Screen Breakdown</b>",
+        "<b>Prasads Screen Breakdown (per date)</b>",
         f"<b>Assessment:</b> {_esc(assessment)}",
+        f"<b>Dates:</b> {_esc(', '.join(date_keys))}",
     ]
 
-    for idx, s in enumerate(screens[:limit], start=1):
-        state_label, state_meaning = _describe_seat_state(s.seat_selectable)
-        role = "TARGET PCX" if _is_pcx_screen(s.screen) else "NON-PCX"
-        screen_name = _esc(s.screen, "Unknown Screen")
-        date_str = _esc(s.date, "Date TBD")
+    shown = 0
+    for d in date_keys:
+        rows = by_date[d]
+        lines.extend(["", f"<b>📅 Date: {_esc(d)}</b>"])
+        for s in rows:
+            if shown >= limit:
+                break
+            shown += 1
+            state_label, state_meaning = _describe_seat_state(s.seat_selectable)
+            role = "TARGET PCX" if _is_pcx_screen(s.screen) else "NON-PCX"
+            screen_name = _esc(s.screen, "Unknown Screen")
 
-        if s.times:
-            visible_times = ", ".join(s.times[:8])
-            overflow = f" (+{len(s.times) - 8} more)" if len(s.times) > 8 else ""
-            times_display = f"{visible_times}{overflow}"
-        else:
-            times_display = "No showtimes listed"
+            if s.times:
+                visible_times = ", ".join(s.times[:8])
+                overflow = f" (+{len(s.times) - 8} more)" if len(s.times) > 8 else ""
+                times_display = f"{visible_times}{overflow}"
+            else:
+                times_display = "No showtimes listed"
 
-        lines.extend(
-            [
-                "",
-                f"<b>{idx}. {screen_name}</b> [{role}]",
-                f"   Date: {date_str} | State: <b>{state_label}</b>",
-                f"   Times: <code>{_esc(times_display)}</code>",
-                f"   Meaning: {state_meaning}",
-            ]
-        )
+            lines.extend(
+                [
+                    f"<b>{shown}. {screen_name}</b> [{role}]",
+                    f"   State: <b>{state_label}</b>",
+                    f"   Times: <code>{_esc(times_display)}</code>",
+                    f"   Meaning: {state_meaning}",
+                ]
+            )
+        if shown >= limit:
+            break
 
-    if len(screens) > limit:
-        lines.extend(["", f"<i>... {len(screens) - limit} additional screen rows omitted.</i>"])
+    remaining = len(screens) - shown
+    if remaining > 0:
+        lines.extend(["", f"<i>... {remaining} additional screen rows omitted.</i>"])
 
     return "\n".join(lines)
 
@@ -283,11 +300,14 @@ def format_run_summary(
         outcome_meaning = "No Prasads showtimes detected across checked sources."
 
     sources = ", ".join(checked) if checked else "none"
+    date_list = sorted({(s.date or "") for s in (screens or []) if (s.date or "")})
+    dates_str = ", ".join(date_list) if date_list else "n/a"
     lines = [
         f"<b>avengers-watch | Run Report</b> ({_now_ist()})",
         f"<b>Outcome:</b> {outcome}",
         f"<b>Summary:</b> {outcome_meaning}",
         f"<b>Metrics:</b> {parsed} parsed | {prasads_rows} Prasads | {pcx_rows} PCX | {duration_s:.1f}s",
+        f"<b>Dates checked:</b> {_esc(dates_str)}",
         f"<b>Sources:</b> {_esc(sources)}",
     ]
     if screens:
