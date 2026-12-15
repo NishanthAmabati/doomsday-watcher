@@ -20,25 +20,25 @@ jobs:
       PYTHONUNBUFFERED: "1"
       STATE_PATH: .state/state.json
 
-      # Secrets (set in GitHub repo Settings > Secrets and variables > Actions)
+      # Secrets (required)
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
 
-      # Vars (optional overrides; set in GitHub repo Settings > Secrets and variables > Actions > Variables)
-      MOVIE_NAME: ${{ vars.MOVIE_NAME || 'Avengers: Doomsday' }}
-      CITY: ${{ vars.CITY || 'Hyderabad' }}
-      THEATRE_MATCH: ${{ vars.THEATRE_MATCH || 'Prasads Multiplex' }}
-      SCREEN_MATCH: ${{ vars.SCREEN_MATCH || 'PCX' }}
-      BMS_MOVIE_URL: ${{ vars.BMS_MOVIE_URL || '' }}
-      POLL_SECONDS: ${{ vars.POLL_SECONDS || '180' }}
-      JITTER_SECONDS: ${{ vars.JITTER_SECONDS || '30' }}
-      TIMEOUT_SECONDS: ${{ vars.TIMEOUT_SECONDS || '35' }}
-      SPAM_ALERTS: ${{ vars.SPAM_ALERTS || '5' }}
-      SPAM_BACKOFF_SECONDS: ${{ vars.SPAM_BACKOFF_SECONDS || '1.5' }}
-      SEAT_MAP_CHECK: ${{ vars.SEAT_MAP_CHECK || 'true' }}
-      SEAT_CHECK_MAX: ${{ vars.SEAT_CHECK_MAX || '6' }}
-      LOOP: ${{ vars.LOOP || 'false' }}
-      WORKFLOW_URL: ${{ vars.WORKFLOW_URL || format('https://github.com/{0}/actions/workflows/watch.yml', github.repository) }}
+      # Vars (set in repo Actions Variables)
+      MOVIE_NAME: ${{ vars.MOVIE_NAME }}
+      CITY: ${{ vars.CITY }}
+      THEATRE_MATCH: ${{ vars.THEATRE_MATCH }}
+      SCREEN_MATCH: ${{ vars.SCREEN_MATCH }}
+      BMS_MOVIE_URL: ${{ vars.BMS_MOVIE_URL }}
+      POLL_SECONDS: ${{ vars.POLL_SECONDS }}
+      JITTER_SECONDS: ${{ vars.JITTER_SECONDS }}
+      TIMEOUT_SECONDS: ${{ vars.TIMEOUT_SECONDS }}
+      SPAM_ALERTS: ${{ vars.SPAM_ALERTS }}
+      SPAM_BACKOFF_SECONDS: ${{ vars.SPAM_BACKOFF_SECONDS }}
+      SEAT_MAP_CHECK: ${{ vars.SEAT_MAP_CHECK }}
+      SEAT_CHECK_MAX: ${{ vars.SEAT_CHECK_MAX }}
+      LOOP: ${{ vars.LOOP }}
+      WORKFLOW_URL: ${{ vars.WORKFLOW_URL }}
 
     steps:
       - name: Checkout
