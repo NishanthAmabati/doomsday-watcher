@@ -2,8 +2,8 @@ name: watch-avengers-doomsday-pcx
 
 on:
   schedule:
-    # Every 30 minutes (UTC). GitHub schedule can drift a few minutes.
-    - cron: "*/30 * * * *"
+    # Every hour at :22 UTC (set now so it runs hourly from this minute; GitHub may delay a few min).
+    - cron: "22 * * * *"
   workflow_dispatch:
 
 permissions:
